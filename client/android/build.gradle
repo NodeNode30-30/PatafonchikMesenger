@@ -1,0 +1,42 @@
+def flutterSdkPath = new Properties()
+def localPropertiesFile = rootProject.file('local.properties')
+if (localPropertiesFile.exists()) {
+    localPropertiesFile.withReader('UTF-8') { reader -> flutterSdkPath.load(reader) }
+}
+
+def flutterSdk = flutterSdkPath.getProperty('flutter.sdk')
+if (flutterSdk == null) {
+    throw new GradleException('Flutter SDK not found. Define location with flutter.sdk in local.properties.')
+}
+
+apply from: "$flutterSdk/packages/flutter_tools/gradle/flutter.gradle"
+
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.7.3'
+        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.1.0'
+    }
+}
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.buildDir = '../build'
+subprojects { project ->
+    project.buildDir = "${rootProject.buildDir}/${project.name}"
+}
+subprojects { project ->
+    project.evaluationDependsOn(':app')
+}
+
+tasks.register('clean', Delete) {
+    delete rootProject.buildDir
+}

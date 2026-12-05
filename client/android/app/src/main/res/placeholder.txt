@@ -1,0 +1,10 @@
+apply plugin: 'com.android.library'
+
+android {
+    namespace "com.node.PatafonchikMesenger"
+    compileSdkVersion 35
+
+    defaultConfig {
+        minSdkVersion 21
+    }
+}
