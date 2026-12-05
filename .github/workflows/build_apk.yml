@@ -26,6 +26,13 @@ jobs:
         channel: 'stable'
         cache: true
 
+    # ⚡ УДАЛЯЕМ сломанную папку и создаем идеальную ⚡
+    - name: Regenerate Android files
+      working-directory: ./client
+      run: |
+        rm -rf android
+        flutter create . --platforms=android --project-name patafonchik_messenger
+
     - name: Get dependencies
       working-directory: ./client
       run: flutter pub get
