@@ -26,16 +26,16 @@ jobs:
         channel: 'stable'
         cache: true
 
-    # ⚡ УДАЛЯЕМ сломанную папку и создаем идеальную ⚡
-    - name: Regenerate Android files
-      working-directory: ./client
-      run: |
-        rm -rf android
-        flutter create . --platforms=android --project-name patafonchik_messenger
-
     - name: Get dependencies
       working-directory: ./client
       run: flutter pub get
+
+    # ⚡️ ПРИНУДИТЕЛЬНО ОБНОВЛЯЕМ KOTLIN ДО 2.2.0 ⚡️
+    - name: Force Kotlin version to 2.2.0
+      working-directory: ./client/android
+      run: |
+        sed -i 's/ext.kotlin_version = .*/ext.kotlin_version = "2.2.0"/' build.gradle
+        echo "Kotlin version updated to 2.2.0"
 
     - name: Build APK
       working-directory: ./client
