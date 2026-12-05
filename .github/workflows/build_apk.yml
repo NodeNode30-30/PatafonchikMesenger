@@ -30,28 +30,61 @@ jobs:
       working-directory: ./client
       run: flutter pub get
 
-    # 1. Пересоздаем папку android, чтобы избавиться от ошибок ИИ
+    # Recreate the Android scaffold so the build uses Flutter's current Gradle setup.
     - name: Regenerate Android files
       working-directory: ./client
       run: |
         rm -rf android
         flutter create . --platforms=android --project-name patafonchik_messenger
 
-    # 2. АВТОМАТИЧЕСКИ обновляем Kotlin в settings.gradle (или build.gradle)
-    - name: Force Kotlin version to 2.2.0 (Smart Fix)
+    - name: Set Kotlin version
       working-directory: ./client/android
       run: |
-        # Ищем файл settings.gradle или settings.gradle.kts
         if [ -f "settings.gradle" ]; then
           sed -i 's/id "org.jetbrains.kotlin.android" version ".*"/id "org.jetbrains.kotlin.android" version "2.2.0"/' settings.gradle
         elif [ -f "settings.gradle.kts" ]; then
           sed -i 's/id("org.jetbrains.kotlin.android") version ".*"/id("org.jetbrains.kotlin.android") version "2.2.0"/' settings.gradle.kts
         fi
-        # На всякий случай чиним и старый build.gradle
         if [ -f "build.gradle" ]; then
           sed -i 's/ext.kotlin_version = .*/ext.kotlin_version = "2.2.0"/' build.gradle
         fi
-        echo "Kotlin version forced to 2.2.0 in all possible config files."
+
+    # record_android requires Android API 23; Flutter's generated default can be lower.
+    - name: Set Android minimum SDK
+      working-directory: ./client/android
+      run: |
+        python3 - <<'PY'
+        from pathlib import Path
+        import re
+        import sys
+
+        candidates = [Path("app/build.gradle"), Path("app/build.gradle.kts")]
+        for path in candidates:
+            if not path.is_file():
+                continue
+
+            text = path.read_text()
+            text, groovy_count = re.subn(
+                r"(?m)^(\s*minSdkVersion\s+).+$",
+                r"\g<1>23",
+                text,
+            )
+            text, kotlin_count = re.subn(
+                r"(?m)^(\s*minSdk\s*=\s*).+$",
+                r"\g<1>23",
+                text,
+            )
+            if groovy_count + kotlin_count == 0:
+                print(f"Could not find a minSdk declaration in {path}", file=sys.stderr)
+                sys.exit(1)
+
+            path.write_text(text)
+            print(f"Configured minSdk 23 in {path}")
+            break
+        else:
+            print("No generated Android app Gradle file was found", file=sys.stderr)
+            sys.exit(1)
+        PY
 
     - name: Build APK
       working-directory: ./client
