@@ -86,6 +86,10 @@ jobs:
             sys.exit(1)
         PY
 
+    - name: Generate Android launcher icons
+      working-directory: ./client
+      run: dart run flutter_launcher_icons
+
     - name: Build APK
       working-directory: ./client
       run: flutter build apk --release
