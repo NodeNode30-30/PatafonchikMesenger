@@ -48,6 +48,10 @@ dependencies:
   intl: any
   uuid: ^4.5.1
 
+dependency_overrides:
+  # record_platform_interface 1.6.0 requires APIs absent from record_linux 0.7.2.
+  record_linux: ^0.8.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
