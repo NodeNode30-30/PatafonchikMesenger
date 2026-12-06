@@ -88,7 +88,7 @@ jobs:
 
     - name: Generate Android launcher icons
       working-directory: ./client
-      run: dart run flutter_launcher_icons
+      run: dart run flutter_launcher_icons -f pubspec_icons.yaml
 
     - name: Build APK
       working-directory: ./client
